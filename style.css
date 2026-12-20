@@ -1,0 +1,18 @@
+:root { --red: #e8402a; --ink: #210a0c; --cream: #fbeee2; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--red); color: var(--ink); font: 500 1.125rem/1.5 "Familjen Grotesk", system-ui, sans-serif; }
+main { min-height: 100vh; min-height: 100svh; padding: 2rem 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.25rem, 4vh, 2.5rem); overflow: hidden; }
+.glare { width: min(40rem, 88vw); max-height: 40vh; }
+.pupil { fill: var(--ink); transition: transform .12s ease-out; }
+.shine { fill: var(--cream); }
+.brow { fill: var(--ink); }
+h1 { font: 400 clamp(3.75rem, 19.5vw, 17rem)/1 "Anton", Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+h1 span { color: var(--cream); }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+nav a { background: var(--ink); color: var(--cream); padding: .75rem 1.5rem; font-weight: 700; text-decoration: none; }
+nav a:hover { background: var(--cream); color: var(--ink); }
+a:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+#soon { font-weight: 700; }
+.home { color: var(--ink); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .pupil { transition: none; } }
