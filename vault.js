@@ -34,7 +34,7 @@
     el.clear = () => { dl.innerHTML = ""; };
     el.row = (label, value, hot = false) => {
       const empty = value === undefined || value === null || value === "";
-      const v = empty ? "—" : (value === HOT ? `<span class="hot">exposed</span>` : esc(value));
+      const v = empty ? "\u2014" : (value === HOT ? `<span class="hot">exposed</span>` : esc(value));
       dl.insertAdjacentHTML("beforeend", `<dt>${esc(label)}</dt><dd class="${hot && !empty ? "hotrow" : ""}">${v}</dd>`);
     };
     return el;
@@ -69,6 +69,10 @@
       const itz = d.timezone, btz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       net.row("Timezone (by IP)", itz);
       if (itz && btz && itz !== btz) net.row("VPN hint", `clock says ${btz}, IP says ${itz} — a mismatch usually means a VPN`, true);
+      try {
+        const pr = await (await fetch("https://freeipapi.com/api/json")).json();
+        if (pr && "isProxy" in pr) net.row("IP flagged as", pr.isProxy ? "VPN / proxy / hosting" : "residential (normal home IP)", pr.isProxy);
+      } catch {}
       net.row("Source", src);
       fpParts.push("ip:" + (d.asn || d.org || ""));
     })();
@@ -124,20 +128,6 @@
       } catch {}
     }
 
-    // ---------- SCREEN ----------
-    const sc = card("Screen & display",
-      "Odd window sizes and extra monitors make you stand out. The Tor Browser uses a fixed window size on purpose.");
-    sc.row("Screen size", `${screen.width} \u00d7 ${screen.height}`, true);
-    sc.row("Available area", `${screen.availWidth} \u00d7 ${screen.availHeight}`);
-    sc.row("Window size", `${innerWidth} \u00d7 ${innerHeight}`);
-    sc.row("Pixel ratio", devicePixelRatio, true);
-    sc.row("Colour depth", screen.colorDepth + "-bit");
-    sc.row("Orientation", screen.orientation?.type);
-    sc.row("Colour scheme", mm("(prefers-color-scheme: dark)") ? "dark" : "light");
-    sc.row("Wide colour (P3)", mm("(color-gamut: p3)") ? HOT : "no");
-    sc.row("HDR screen", mm("(dynamic-range: high)") ? HOT : "no");
-    fpParts.push(`scr:${screen.width}x${screen.height}x${screen.colorDepth}x${devicePixelRatio}`);
-
     // ---------- FINGERPRINT ----------
     const fp = card("Silent fingerprint (follows you across sites)",
       "The dangerous one: no permission, no cookie, yet it re-identifies you elsewhere. Tor Browser and Firefox resistFingerprinting randomise canvas/WebGL/audio; CanvasBlocker adds noise.");
@@ -188,15 +178,89 @@
       const id = cyrb53(fpParts.join("|"));
       fp.insertAdjacentHTML("beforeend",
         `<div class="fpid"><span>Your combined fingerprint</span><b>${esc(id)}</b><small>A site can recognise this on your next visit, and on other sites, with no cookie and no login.</small></div>`);
-    }, 1700);
+    }, 1800);
+
+    // ---------- DEVICE CAPABILITIES & SENSORS ----------
+    const cap = card("Device capabilities & sensors",
+      "Most of this can't be hidden without breaking websites. The Tor Browser reports a plain, generic set so you don't stand out.");
+    try {
+      const dev = await navigator.mediaDevices?.enumerateDevices?.();
+      if (dev) {
+        const c = k => dev.filter(x => x.kind === k).length;
+        cap.row("Cameras", c("videoinput"), true);
+        cap.row("Microphones", c("audioinput"), true);
+        cap.row("Speakers", c("audiooutput"));
+        cap.row("Device names", dev.some(x => x.label) ? "visible — you've granted camera/mic before" : "hidden until you grant access");
+      }
+    } catch {}
+    cap.row("Input type", mm("(pointer: fine)") ? "mouse / precise" : mm("(pointer: coarse)") ? "touchscreen" : "unknown", true);
+    cap.row("Can hover", mm("(hover: hover)") ? "yes (mouse)" : "no (touch)");
+    cap.row("Gamepads connected", (navigator.getGamepads?.() || []).filter(Boolean).length);
+    ["bluetooth", "usb", "hid", "serial"].forEach(x => { if (x in navigator) cap.row(x.toUpperCase() + " access", "this browser can request your devices"); });
+    cap.row("Can vibrate your phone", "vibrate" in navigator ? HOT : "no");
+    if ("vibrate" in navigator) {
+      const vb = document.createElement("button"); vb.className = "gps-btn"; vb.type = "button"; vb.textContent = "Buzz my phone";
+      vb.addEventListener("click", () => navigator.vibrate([120, 60, 160]));
+      cap.append(vb);
+    }
+    try {
+      const hz = await new Promise(res => {
+        let k = 0, t0 = performance.now(); const deltas = [];
+        const to = setTimeout(() => res(null), 1000); // never hang if rAF is paused (hidden tab)
+        (function f(t) {
+          if (k++) deltas.push(t - t0); t0 = t;
+          if (k < 16) requestAnimationFrame(f);
+          else { clearTimeout(to); deltas.sort((a, b) => a - b); res(Math.round(1000 / deltas[deltas.length >> 1])); }
+        })(performance.now());
+      });
+      if (hz && hz > 0 && hz < 1000) { cap.row("Screen refresh rate", hz + " Hz", true); fpParts.push("hz:" + hz); }
+    } catch {}
+    try {
+      let voices = speechSynthesis.getVoices();
+      if (!voices.length) await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 600); });
+      voices = speechSynthesis.getVoices();
+      if (voices.length) { cap.row("Installed voices", `${voices.length} (e.g. ${voices.slice(0, 3).map(v => v.name).join(", ")})`, true); fpParts.push("voices:" + voices.length); }
+    } catch {}
+    try {
+      const map = await navigator.keyboard?.getLayoutMap?.();
+      if (map) { const q = map.get("KeyQ"); cap.row("Keyboard layout", `Q key types "${q}" (${q === "a" ? "AZERTY" : "QWERTY-style"})`); }
+    } catch {}
 
     // ---------- CONNECTION & BATTERY ----------
-    const con = card("Connection & battery", "Minor, but still narrows you down. A VPN hides the network type.");
+    const con = card("Connection & battery", "Minor on their own, but they still narrow you down. A VPN hides the network type.");
     const cn = n.connection || n.webkitConnection;
     if (cn) { con.row("Connection type", cn.effectiveType, true); con.row("Downlink (Mbps)", cn.downlink); con.row("Latency (ms)", cn.rtt); con.row("Data saver", cn.saveData ? "on" : "off"); }
     else con.row("Network info", "not exposed by this browser");
     if (n.getBattery) { try { const bat = await n.getBattery(); con.row("Battery level", Math.round(bat.level * 100) + "%", true); con.row("Charging", bat.charging ? "yes" : "no"); } catch {} }
     try { const q = await navigator.storage?.estimate?.(); if (q?.quota) con.row("Storage available", Math.round(q.quota / 1048576) + " MB"); } catch {}
+
+    // ---------- PRIVACY SIGNALS (no permission) ----------
+    const pv = card("Privacy signals (no permission needed)",
+      "All passive — no prompt, no cookie. A site reads these the instant you land.");
+    pv.row("Automated / bot browser", navigator.webdriver ? HOT : "no");
+    pv.row("You arrived from", document.referrer || "typed, bookmarked or hidden", !!document.referrer);
+    try {
+      const bait = document.createElement("div");
+      bait.className = "adsbox ad-banner ads advertisement pub_300x250 sponsored";
+      bait.style.cssText = "position:absolute;left:-9999px;top:-9999px;height:12px;width:12px";
+      document.body.append(bait);
+      await new Promise(r => setTimeout(r, 140));
+      const blocked = bait.offsetHeight === 0 || bait.clientHeight === 0 || getComputedStyle(bait).display === "none";
+      bait.remove();
+      pv.row("Ad / tracker blocker", blocked ? "detected — a site can tell you block ads" : "none detected", true);
+    } catch {}
+    try {
+      const est = await navigator.storage?.estimate?.();
+      if (est?.quota != null) { const gb = est.quota / 1073741824; pv.row("Private / incognito mode", gb < 1.3 ? "likely YES (storage is restricted)" : "likely no", gb < 1.3); }
+    } catch {}
+    const prefs = [
+      ["reduced motion", "(prefers-reduced-motion: reduce)"],
+      ["high contrast", "(prefers-contrast: more)"],
+      ["forced colours", "(forced-colors: active)"],
+      ["inverted colours", "(inverted-colors: inverted)"],
+      ["reduced transparency", "(prefers-reduced-transparency: reduce)"],
+    ].filter(([, q]) => mm(q)).map(([nn]) => nn);
+    pv.row("Accessibility settings", prefs.length ? prefs.join(", ") + " — can hint at a disability" : "none detected", prefs.length > 0);
 
     // ---------- TIME & LOCALE ----------
     const tm = card("Time & locale", "The Tor Browser forces UTC and en-US so everyone matches.");
@@ -206,39 +270,6 @@
     tm.row("Locale", io.locale);
     tm.row("Calendar / numbers", `${io.calendar} / ${io.numberingSystem}`);
     fpParts.push("tz:" + io.timeZone);
-
-    // ---------- PRECISE GPS ----------
-    const geo = card("Pin-point GPS location",
-      "This is the one thing a site <b>cannot</b> take silently — it must ask, and you can refuse. A hostile page just asks and hopes you tap Allow. When unsure, deny it.");
-    geo.row("Status", "needs your permission");
-    const btn = document.createElement("button");
-    btn.className = "gps-btn"; btn.type = "button"; btn.textContent = "Reveal my exact location";
-    geo.append(btn);
-    btn.addEventListener("click", () => {
-      btn.disabled = true; btn.textContent = "Asking\u2026";
-      navigator.geolocation.getCurrentPosition(p => {
-        geo.clear();
-        geo.row("Latitude", p.coords.latitude, true);
-        geo.row("Longitude", p.coords.longitude, true);
-        geo.row("Accurate to", Math.round(p.coords.accuracy) + " m", true);
-        if (p.coords.altitude != null) geo.row("Altitude", Math.round(p.coords.altitude) + " m");
-        const a = document.createElement("a");
-        a.href = `https://www.openstreetmap.org/?mlat=${p.coords.latitude}&mlon=${p.coords.longitude}#map=17/${p.coords.latitude}/${p.coords.longitude}`;
-        a.target = "_blank"; a.rel = "noopener"; a.className = "maplink"; a.textContent = "See it on a map \u2192";
-        geo.append(a); btn.remove();
-      }, () => { btn.disabled = false; btn.textContent = "Reveal my exact location"; geo.clear(); geo.row("Result", "you denied it \u2014 exactly right", true); },
-      { enableHighAccuracy: true, timeout: 10000 });
-    });
-
-    // ---------- HONEST BOUNDARY ----------
-    const safe = card("What a page can NOT see on its own");
-    [
-      ["Your name, email or phone", "only if you type them into a form"],
-      ["Your passwords or logins", "one site can't read another's data"],
-      ["Your files or clipboard", "needs a deliberate paste or permission"],
-      ["Your browsing history", "walled off by the browser"],
-      ["Your camera or mic", "stays off until you grant it"],
-    ].forEach(([k, v]) => safe.row(k, v));
   }
 
   window.runVault = run;
