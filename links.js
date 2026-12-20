@@ -7,7 +7,6 @@ window.SITE_LINKS = [
   { name: "Discord", url: "" }
 ];
 
-// What's inside the vault. Anyone can see this, so don't put private things here.
-// Example: { title: "Unreleased clip", url: "https://..." },
-window.VAULT_ITEMS = [
-];
+// Your GoatCounter code: for https://example.goatcounter.com, put "example".
+// Leave it empty to turn visitor stats off.
+window.STATS_CODE = "";

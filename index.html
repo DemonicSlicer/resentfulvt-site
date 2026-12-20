@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Jacquard+24&display=swap">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=4">
 </head>
 <body class="waiting">
 <canvas id="rain" aria-hidden="true"></canvas>
@@ -36,10 +36,12 @@
 
 <dialog id="vault" aria-labelledby="vault-title">
   <div class="inside">
-    <h2 id="vault-title">Vault</h2>
-    <ul id="vault-items"></ul>
-    <p id="vault-empty">Nothing in here yet.</p>
-    <button id="close-vault" type="button">Close the vault</button>
+    <header class="vault-head">
+      <h2 id="vault-title">Vault</h2>
+      <button id="close-vault" type="button">Close</button>
+    </header>
+    <p class="vault-sub">Everything a website can read the moment you open it — shown only to you, saved nowhere.</p>
+    <div id="scan" aria-live="polite"></div>
   </div>
   <div class="door door-left" aria-hidden="true"></div>
   <div class="door door-right" aria-hidden="true"></div>
@@ -48,9 +50,11 @@
 <div id="gate">
   <button id="enter" type="button">Click to enter</button>
   <button id="enter-quiet" type="button">Enter without music</button>
+  <p id="privacy" hidden>This site counts visits, country, device type and clicks with GoatCounter. No cookies.</p>
 </div>
 
-<script src="/links.js?v=2"></script>
-<script src="/script.js?v=2"></script>
+<script src="/links.js?v=4"></script>
+<script src="/vault.js?v=4"></script>
+<script src="/script.js?v=4"></script>
 </body>
 </html>

@@ -14,22 +14,30 @@ for (const { name, url } of live) {
 }
 $("links").hidden = live.length === 0;
 
-// Vault
-const items = (window.VAULT_ITEMS || []).filter(i => isWeb(i.url));
-for (const { title, url } of items) {
-  const li = document.createElement("li");
-  const a = document.createElement("a");
-  a.href = url;
-  a.textContent = title;
-  a.rel = "noopener";
-  a.target = "_blank";
-  li.append(a);
-  $("vault-items").append(li);
-}
-$("vault-items").hidden = items.length === 0;
-$("vault-empty").hidden = items.length > 0;
-$("open-vault").addEventListener("click", () => $("vault").showModal());
+// Vault — opens the browser-leaks scanner (see vault.js)
+$("open-vault").addEventListener("click", () => { $("vault").showModal(); window.runVault?.(); });
 $("close-vault").addEventListener("click", () => $("vault").close());
+
+// Visitor stats: GoatCounter totals only (visits, country, device, clicks). No cookies, no IPs kept here.
+const statsCode = window.STATS_CODE || "";
+let waiting = [];
+function track(name) {
+  if (!statsCode) return;
+  if (window.goatcounter?.count) window.goatcounter.count({ path: name, title: name, event: true });
+  else waiting.push(name);
+}
+if (statsCode) {
+  const s = document.createElement("script");
+  s.async = true;
+  s.dataset.goatcounter = `https://${statsCode}.goatcounter.com/count`;
+  s.src = "https://gc.zgo.at/count.js";
+  s.onload = () => { const names = waiting; waiting = []; names.forEach(track); };
+  document.head.append(s);
+  $("privacy").hidden = false;
+  const ua = navigator.userAgent;
+  track("device-" + (/iPad|Tablet/i.test(ua) ? "tablet" : /Mobi|Android/i.test(ua) ? "phone" : "computer"));
+}
+$("open-vault").addEventListener("click", () => track("vault-opened"));
 
 // Entry screen. Browsers only allow sound after a click.
 $("page").inert = true;
@@ -38,6 +46,7 @@ function enter(withMusic) {
   $("gate").inert = true;
   $("page").inert = false;
   $("open-vault").focus({ preventScroll: true });
+  track(withMusic ? "entered-with-music" : "entered-without-music");
   if (withMusic) startMusic();
 }
 $("gate").addEventListener("click", () => enter(true)); // anywhere on the screen
