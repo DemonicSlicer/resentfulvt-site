@@ -27,8 +27,7 @@
   function card(title, note) {
     const el = document.createElement("section");
     el.className = "card";
-    el.innerHTML = `<h3>${esc(title)}</h3><dl></dl>` +
-      (note ? `<details class="hide"><summary>How to hide it</summary><div>${note}</div></details>` : "");
+    el.innerHTML = `<h3>${esc(title)}</h3><dl></dl>`;
     document.getElementById("scan").append(el);
     const dl = el.querySelector("dl");
     el.clear = () => { dl.innerHTML = ""; };
