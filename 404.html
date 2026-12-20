@@ -1,12 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found | ResentfulVT</title>
+<title>resentfulvt.online</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="TAKEN DOWN BY TMP.URL">
+<meta property="og:description" content="Blindfold Over Your Eyes">
+<meta property="og:url" content="https://resentfulvt.online/">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Jacquard+24&display=swap">
-<link rel="stylesheet" href="/style.css?v=2">
+<style>
+  :root { --red: #e0122f; --bone: #dcdce4; --dim: #6a6a78; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100dvh; padding: 24px; text-align: center;
+    font-family: "Courier Prime", ui-monospace, monospace; color: var(--bone);
+    overflow: hidden; position: relative;
+  }
+  /* faint vignette + scanlines for the dead-signal look */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.85) 100%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  }
+  .mark {
+    font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+    font-size: clamp(1.4rem, 5.5vw, 3.1rem); line-height: 1.25;
+    color: var(--bone); text-shadow: 0 0 22px rgba(224,18,47,.25);
+  }
+  .mark .by { color: var(--red); }
+  .sub {
+    margin-top: 1.6rem; font-family: "Jacquard 24", "Courier Prime", monospace;
+    font-size: clamp(1.5rem, 7vw, 3.4rem); color: var(--dim);
+    letter-spacing: .02em;
+  }
+  .rule { width: min(260px, 60vw); height: 1px; margin: 1.9rem auto 0; background: linear-gradient(90deg, transparent, rgba(224,18,47,.6), transparent); }
+  .flick { animation: flick 6.5s infinite steps(1); }
+  @keyframes flick { 0%,97%,100%{opacity:1} 97.5%{opacity:.25} 98.2%{opacity:.9} 98.9%{opacity:.4} }
+  @media (prefers-reduced-motion: reduce) { .flick { animation: none; } }
+</style>
 </head>
-<body><main><h1>404</h1><p>That page doesn't exist.</p><a href="/">Go to the home page</a></main></body>
+<body>
+  <h1 class="mark flick">Taken Down <span class="by">by&nbsp;TMP.URL</span></h1>
+  <div class="rule"></div>
+  <p class="sub">Blindfold Over Your Eyes</p>
+</body>
 </html>
