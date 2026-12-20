@@ -6,3 +6,8 @@ window.SITE_LINKS = [
   { name: "X",       url: "" },
   { name: "Discord", url: "" }
 ];
+
+// What's inside the vault. Anyone can see this, so don't put private things here.
+// Example: { title: "Unreleased clip", url: "https://..." },
+window.VAULT_ITEMS = [
+];

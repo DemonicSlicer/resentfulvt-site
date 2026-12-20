@@ -10,32 +10,47 @@
 <meta property="og:title" content="ResentfulVT">
 <meta property="og:description" content="The official home of ResentfulVT.">
 <meta property="og:url" content="https://resentfulvt.online/">
-<meta property="og:image" content="https://resentfulvt.online/preview.png">
+<meta property="og:image" content="https://resentfulvt.online/preview.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e8402a">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#08080b">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Familjen+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Jacquard+24&display=swap">
+<link rel="stylesheet" href="/style.css?v=2">
 </head>
-<body>
-<main>
-  <svg class="glare" viewBox="0 0 800 300" aria-hidden="true">
-    <defs>
-      <clipPath id="left"><path d="M50 75 L360 175 Q310 275 200 265 Q80 250 50 75Z"/></clipPath>
-      <clipPath id="right"><path d="M750 75 L440 175 Q490 275 600 265 Q720 250 750 75Z"/></clipPath>
-    </defs>
-    <g clip-path="url(#left)"><rect width="400" height="300" fill="#fbeee2"/><g class="pupil"><circle cx="215" cy="190" r="52"/><circle class="shine" cx="197" cy="172" r="12"/></g></g>
-    <g clip-path="url(#right)"><rect x="400" width="400" height="300" fill="#fbeee2"/><g class="pupil"><circle cx="585" cy="190" r="52"/><circle class="shine" cx="567" cy="172" r="12"/></g></g>
-    <path class="brow" d="M28 22 L374 138 L362 180 L44 80Z"/>
-    <path class="brow" d="M772 22 L426 138 L438 180 L756 80Z"/>
-  </svg>
-  <h1>Resentful<span>VT</span></h1>
+<body class="waiting">
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+
+<main id="page">
+  <h1 class="unseen">ResentfulVT</h1>
+  <button id="open-vault" type="button">Vault</button>
   <nav id="links" aria-label="Channels"></nav>
-  <p id="soon">Links are on the way.</p>
 </main>
-<script src="/links.js"></script>
-<script src="/script.js"></script>
+
+<aside id="music" hidden>
+  <div id="player"></div>
+  <a href="https://www.youtube.com/watch?v=mj9av_hGxPc">skin by otuka</a>
+</aside>
+
+<dialog id="vault" aria-labelledby="vault-title">
+  <div class="inside">
+    <h2 id="vault-title">Vault</h2>
+    <ul id="vault-items"></ul>
+    <p id="vault-empty">Nothing in here yet.</p>
+    <button id="close-vault" type="button">Close the vault</button>
+  </div>
+  <div class="door door-left" aria-hidden="true"></div>
+  <div class="door door-right" aria-hidden="true"></div>
+</dialog>
+
+<div id="gate">
+  <button id="enter" type="button">Click to enter</button>
+  <button id="enter-quiet" type="button">Enter without music</button>
+</div>
+
+<script src="/links.js?v=2"></script>
+<script src="/script.js?v=2"></script>
 </body>
 </html>

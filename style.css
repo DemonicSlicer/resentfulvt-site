@@ -1,18 +1,50 @@
-:root { --red: #e8402a; --ink: #210a0c; --cream: #fbeee2; }
+:root { --black: #08080b; --edge: #55556a; --bone: #dcdce4; --dim: #9a9aab; --red: #e0122f; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-body { background: var(--red); color: var(--ink); font: 500 1.125rem/1.5 "Familjen Grotesk", system-ui, sans-serif; }
-main { min-height: 100vh; min-height: 100svh; padding: 2rem 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.25rem, 4vh, 2.5rem); overflow: hidden; }
-.glare { width: min(40rem, 88vw); max-height: 40vh; }
-.pupil { fill: var(--ink); transition: transform .12s ease-out; }
-.shine { fill: var(--cream); }
-.brow { fill: var(--ink); }
-h1 { font: 400 clamp(3.75rem, 19.5vw, 17rem)/1 "Anton", Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
-h1 span { color: var(--cream); }
+html { background: var(--black); }
+body { min-height: 100vh; min-height: 100svh; color: var(--bone); font: 400 1.125rem/1.5 "Courier Prime", "Courier New", monospace; background: radial-gradient(ellipse 90% 60% at 50% 30%, #1d1d2a, transparent 75%) var(--black); }
+#rain, #flash { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#flash { opacity: 0; background: radial-gradient(ellipse at 65% 0, #aab4dc, transparent 65%); }
+
+main { position: relative; min-height: 100vh; min-height: 100svh; padding: 2rem 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 3vh, 1.75rem); overflow: hidden; }
+
+h1 { font: 400 clamp(4.25rem, min(19vw, 26vh), 15rem)/.85 "Jacquard 24", "Old English Text MT", serif; white-space: nowrap; text-shadow: 0 0 2.5rem #000; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
-nav a { background: var(--ink); color: var(--cream); padding: .75rem 1.5rem; font-weight: 700; text-decoration: none; }
-nav a:hover { background: var(--cream); color: var(--ink); }
-a:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
-#soon { font-weight: 700; }
-.home { color: var(--ink); font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .pupil { transition: none; } }
+button, nav a { font: 700 1.125rem/1 "Courier Prime", "Courier New", monospace; padding: .95rem 1.6rem .8rem; border: 2px solid var(--bone); background: var(--black); color: var(--bone); text-decoration: none; cursor: pointer; }
+button:hover, nav a:hover { background: var(--bone); color: var(--black); }
+#open-vault { font: 400 clamp(4.5rem, 17vw, 11rem)/.85 "Jacquard 24", "Old English Text MT", serif; padding: .12em .35em .16em; border: 3px solid var(--red); background: rgb(8 8 11 / .7); color: var(--red); transition: background .2s, color .2s; }
+#open-vault:hover { background: var(--red); color: var(--black); }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+main > a { color: var(--bone); }
+
+#music { position: fixed; right: 1rem; bottom: 1rem; width: 240px; font-size: 1rem; }
+#music iframe, #player { display: block; width: 240px; height: 200px; border: 0; background: #000; }
+#music a { display: inline-block; margin-top: .5rem; color: var(--dim); }
+#music a:hover { color: var(--bone); }
+@media (max-width: 1100px) {
+  #music { position: relative; right: auto; bottom: auto; margin: 0 auto; padding-bottom: 2rem; text-align: center; }
+}
+
+#gate { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; cursor: pointer; transition: opacity .5s, visibility .5s; }
+body:not(.waiting) #gate { opacity: 0; visibility: hidden; }
+main { transition: opacity 1s .2s; }
+.waiting main { opacity: 0; }
+#enter { font: 400 clamp(3rem, 11vw, 6.5rem)/1 "Jacquard 24", "Old English Text MT", serif; border: 0; background: none; color: var(--bone); }
+#enter:hover { color: var(--red); background: none; }
+#enter-quiet { border: 0; background: none; color: var(--dim); font-weight: 400; text-decoration: underline; }
+#enter-quiet:hover { color: var(--bone); }
+
+#vault { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: #050507; color: var(--bone); overflow: hidden; }
+#vault::backdrop { background: #000; }
+.inside { height: 100%; padding: 2rem 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.5rem; overflow: auto; text-align: center; }
+h2 { font: 400 clamp(4rem, 16vw, 9rem)/.9 "Jacquard 24", "Old English Text MT", serif; color: var(--red); }
+#vault ul { list-style: none; padding: 0; display: grid; gap: 1rem; }
+#vault li a { color: var(--bone); font-size: 1.25rem; }
+.door { position: absolute; inset: 0 50% 0 0; background: repeating-linear-gradient(90deg, #17171e 0 58px, #0b0b0f 58px 62px); border-right: 3px solid var(--edge); transform: translateX(-101%); pointer-events: none; }
+.door-right { inset: 0 0 0 50%; border: 0; border-left: 3px solid var(--edge); transform: translateX(101%); }
+#vault[open] .door { animation: left .9s .15s cubic-bezier(.7,0,.2,1) backwards; }
+#vault[open] .door-right { animation-name: right; }
+@keyframes left { from { transform: none; } }
+@keyframes right { from { transform: none; } }
+@media (prefers-reduced-motion: reduce) { main, #gate { transition: none; } #vault[open] .door { animation: none; } }
